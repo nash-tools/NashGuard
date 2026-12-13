@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NashGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="NashGuard" class="brand-icon">
+        <div class="brand-text">
+          <h1 class="brand-title">NashGuard</h1>
+          <div id="domainLabel" class="domain-label" title="">Loading...</div>
+        </div>
+      </div>
+      <span id="statusPill" class="status-pill status-active">Active</span>
+    </header>
+
+    <div id="protectedBanner" class="protected-banner hidden" role="status">
+      Protected browser page — NashGuard inactive
+    </div>
+
+    <section class="controls-card" aria-label="Per-domain protection settings">
+      <label class="toggle-row" for="togglePaused">
+        <div class="toggle-info">
+          <span class="toggle-title">Pause on this site</span>
+          <span class="toggle-desc">Allow all events and native getters unmodified</span>
+        </div>
+        <input type="checkbox" id="togglePaused" class="switch-input">
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="toggle-row" for="toggleStrict">
+        <div class="toggle-info">
+          <span class="toggle-title">Strict Mode (All Elements)</span>
+          <span class="toggle-desc">Block tracking on child elements, not just Global targets</span>
+        </div>
+        <input type="checkbox" id="toggleStrict" class="switch-input">
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="toggle-row" for="toggleFocus">
+        <div class="toggle-info">
+          <span class="toggle-title">Focus / Tab-Switch Shield</span>
+          <span class="toggle-desc">Block blur, focus, visibilitychange &amp; spoof visible state</span>
+        </div>
+        <input type="checkbox" id="toggleFocus" class="switch-input">
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <section class="summary-grid" aria-label="Detection and blocking summary">
+      <div class="summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Listeners Detected</span>
+          <span id="detectedTotal" class="summary-total">0</span>
+        </div>
+        <div class="summary-breakdown">
+          <span class="mini-stat"><i class="dot dot-mouse"></i>Mouse <strong id="detectedMouse">0</strong></span>
+          <span class="mini-stat"><i class="dot dot-keyboard"></i>Key <strong id="detectedKeyboard">0</strong></span>
+          <span class="mini-stat"><i class="dot dot-focus"></i>Focus <strong id="detectedFocus">0</strong></span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Events Blocked</span>
+          <span id="blockedTotal" class="summary-total summary-total-blocked">0</span>
+        </div>
+        <div class="summary-breakdown">
+          <span class="mini-stat"><i class="dot dot-mouse"></i>Mouse <strong id="blockedMouse">0</strong></span>
+          <span class="mini-stat"><i class="dot dot-keyboard"></i>Key <strong id="blockedKeyboard">0</strong></span>
+          <span class="mini-stat"><i class="dot dot-focus"></i>Focus <strong id="blockedFocus">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-section" aria-label="Live tracking log">
+      <div class="log-header">
+        <span class="log-title">Live Event &amp; Listener Log</span>
+        <button id="clearLogBtn" class="clear-btn" type="button">Clear Log</button>
+      </div>
+      <div id="logList" class="log-list">
+        <div class="log-empty">No tracking listeners or blocked events recorded on this tab yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

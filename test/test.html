@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NashGuard Verification Sandbox</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131d31;
+      --card-2: #192640;
+      --border: #2a3954;
+      --text: #e8ecf1;
+      --muted: #93a1b8;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      color: #93c5fd;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .log-box {
+      background: #090f1b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      height: 145px;
+      overflow-y: auto;
+      font-family: Consolas, ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    button {
+      background: #1e3a8a;
+      color: var(--text);
+      border: 1px solid #3b82f6;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    button:hover { background: #2563eb; }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #090f1b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-trigger {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 210px;
+      background: #1e293b;
+      border: 1px solid var(--blue);
+      border-radius: 6px;
+      padding: 8px;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .dropdown:hover .dropdown-menu { display: block; }
+    .scroll-box {
+      height: 85px;
+      overflow-y: auto;
+      background: #090f1b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .test-zone {
+      background: #162238;
+      border: 1px dashed #4b6587;
+      border-radius: 6px;
+      padding: 10px;
+      user-select: text;
+    }
+    iframe {
+      width: 100%;
+      height: 150px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #090f1b;
+    }
+  </style>
+</head>
+<body oncontextmenu="window.__ngTestInlineHit('body oncontextmenu'); return false;" oncopy="window.__ngTestInlineHit('body oncopy'); return false;">
+  <h1>NashGuard Verification Sandbox</h1>
+  <p class="subtitle">
+    Tests Global vs. Element scope, addEventListener, DOM0 <code>on*</code>, inline HTML attributes,
+    <code>MouseEvent.buttons</code> masking, keyboard/clipboard protection, Focus Shield, and <code>srcdoc</code> iframe aggregation.
+  </p>
+
+  <div class="grid">
+    <!-- 1. Viewport & Hover -->
+    <section class="card">
+      <h2>1. Viewport Mouse Entry / Exit &amp; Internal Hover</h2>
+      <div class="row">
+        <div class="dropdown" id="hoverDropdown">
+          <div class="dropdown-trigger">Hover me (internal menu must stay open)</div>
+          <div class="dropdown-menu">
+            Internal hover works! Moving between trigger &amp; menu uses internal <code>mouseover</code>/<code>mouseout</code>.
+          </div>
+        </div>
+        <button type="button" id="clearMouseLog">Clear</button>
+      </div>
+      <div id="mouseViewportLog" class="log-box"></div>
+    </section>
+
+    <!-- 2. Clicks, Context Menu, Buttons Bitmask, Scroll -->
+    <section class="card">
+      <h2>2. Clicks, Context Menu, <code>buttons</code> &amp; Scroll</h2>
+      <div class="row">
+        <span class="pill">Live <code>event.buttons</code>: <strong id="buttonsReadout">0</strong></span>
+        <button type="button" id="leftClickBtn">Left Click Test (<span id="leftClickCount">0</span>)</button>
+      </div>
+      <div class="scroll-box" id="scrollBox">
+        Scroll inside this box to verify wheel/scroll still works.<br>
+        Line 2 — Try right-clicking or middle-clicking anywhere to verify native context menu opens while site non-left click handlers are blocked.<br>
+        Line 3 — Hold right mouse button and move cursor: <code>event.buttons</code> should read <code>0</code> when active, <code>2</code> when paused.<br>
+        Line 4 — Hold left mouse button and move cursor: <code>event.buttons</code> reads <code>1</code>.<br>
+        Line 5 — End of scroll area.
+      </div>
+      <div id="clickLog" class="log-box"></div>
+    </section>
+
+    <!-- 3. Keyboard & Clipboard -->
+    <section class="card">
+      <h2>3. Keyboard &amp; Clipboard (Global + Inline Body)</h2>
+      <textarea id="typingArea" rows="3" placeholder="Type normally here. Try Alt, Ctrl, Win/Meta, Esc, Tab, PrintScreen, and Ctrl+C / Ctrl+V / Ctrl+X. Native typing and copy/paste must still work!"></textarea>
+      <div class="row">
+        <button type="button" id="removeKeyTestBtn">Test removeEventListener</button>
+        <span id="removeTestStatus" class="pill">Removable listener: attached</span>
+      </div>
+      <div id="keyLog" class="log-box"></div>
+    </section>
+
+    <!-- 4. Focus / Tab-Switch Shield -->
+    <section class="card">
+      <h2>4. Focus &amp; Visibility Polling (500ms)</h2>
+      <div class="row">
+        <span class="pill">hidden: <strong id="pollHidden">-</strong></span>
+        <span class="pill">visibilityState: <strong id="pollState">-</strong></span>
+        <span class="pill">hasFocus(): <strong id="pollFocus">-</strong></span>
+      </div>
+      <div id="focusLog" class="log-box"></div>
+    </section>
+
+    <!-- 5. Element-Level & Inline Child Comparison -->
+    <section class="card">
+      <h2>5. Element-Level vs. Strict Mode &amp; Inline Child</h2>
+      <div id="elementTrackerBox" class="test-zone" tabindex="0">
+        <strong>Element Tracker Box (addEventListener on child div):</strong>
+        Focus me and press <code>Alt</code> / <code>Escape</code>, hover, or right-click here.
+        Allowed in Global-only Mode; blocked in Strict Mode.
+      </div>
+      <div id="inlineChildBox" class="test-zone" tabindex="0"
+           oncontextmenu="window.__ngTestInlineHit('child div oncontextmenu'); return false;"
+           oncopy="window.__ngTestInlineHit('child div oncopy'); return false;">
+        <strong>Inline Child Div (<code>oncontextmenu</code> / <code>oncopy</code>):</strong>
+        Select this text and copy (<code>Ctrl+C</code>) or right-click here.
+        Child inline fires in Global-only Mode; blocked in Strict Mode. (Body inline is ALWAYS blocked when active.)
+      </div>
+      <div id="elementLog" class="log-box"></div>
+    </section>
+
+    <!-- 6. Embedded srcdoc Iframe -->
+    <section class="card">
+      <h2>6. Embedded <code>srcdoc</code> Iframe Tracker</h2>
+      <iframe id="testIframe" title="NashGuard Iframe Test" srcdoc="
+        <!DOCTYPE html>
+        <html>
+        <body style='margin:8px;background:#090f1b;color:#e8ecf1;font-family:Segoe UI,sans-serif;font-size:12px;'>
+          <div><strong>Iframe Scope:</strong> Registers global <code>keydown</code>, <code>contextmenu</code>, and <code>mouseleave</code> listeners.</div>
+          <input id='iframeInput' placeholder='Focus inside iframe &amp; press Alt / Escape / type' style='width:100%;margin:6px 0;padding:5px;background:#131d31;color:#e8ecf1;border:1px solid #2a3954;border-radius:4px;' />
+          <div id='iframeOut' style='font-family:Consolas,monospace;font-size:11px;color:#93c5fd;'>Ready inside iframe...</div>
+          <script>
+            const out = document.getElementById('iframeOut');
+            function logIf(msg) { out.textContent = new Date().toLocaleTimeString() + ' ' + msg; }
+            window.addEventListener('keydown', (e) => logIf('iframe window keydown: ' + e.key));
+            document.addEventListener('contextmenu', () => logIf('iframe document contextmenu received'));
+            document.addEventListener('mouseleave', () => logIf('iframe document mouseleave received'));
+          </script>
+        </body>
+        </html>
+      "></iframe>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const mouseViewportLog = document.getElementById("mouseViewportLog");
+      const clickLog = document.getElementById("clickLog");
+      const keyLog = document.getElementById("keyLog");
+      const focusLog = document.getElementById("focusLog");
+      const elementLog = document.getElementById("elementLog");
+      const buttonsReadout = document.getElementById("buttonsReadout");
+      const leftClickCountEl = document.getElementById("leftClickCount");
+      let leftClicks = 0;
+
+      function appendLog(box, msg) {
+        const line = `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+        box.textContent = line + box.textContent.slice(0, 4000);
+      }
+
+      window.__ngTestInlineHit = function (label) {
+        appendLog(elementLog, `INLINE EXECUTED: ${label}`);
+      };
+
+      // 1. Viewport Mouse Entry / Exit across window, document, documentElement, body.
+      const viewportEvents = [
+        "mouseleave", "mouseenter", "mouseout", "mouseover",
+        "pointerleave", "pointerenter", "pointerout", "pointerover"
+      ];
+      for (const evtName of viewportEvents) {
+        window.addEventListener(evtName, (e) => {
+          appendLog(mouseViewportLog, `window.${evtName} (rel=${e.relatedTarget ? e.relatedTarget.tagName : "null"})`);
+        });
+        document.addEventListener(evtName, (e) => {
+          if (evtName === "mouseleave" || evtName === "mouseenter" || evtName === "pointerleave" || evtName === "pointerenter") {
+            appendLog(mouseViewportLog, `document.${evtName}`);
+          }
+        });
+      }
+      document.documentElement.addEventListener("mouseleave", () => appendLog(mouseViewportLog, "html.mouseleave"));
+      document.body.addEventListener("mouseleave", () => appendLog(mouseViewportLog, "body.mouseleave"));
+
+      // Internal dropdown hover proof.
+      const dropdown = document.getElementById("hoverDropdown");
+      dropdown.addEventListener("mouseover", () => appendLog(mouseViewportLog, "dropdown internal mouseover (should work)"));
+
+      document.getElementById("clearMouseLog").addEventListener("click", () => {
+        mouseViewportLog.textContent = "";
+      });
+
+      // 2. Clicks, DOM0 contextmenu, MouseEvent.buttons, and scroll.
+      for (const evtName of ["mousedown", "mouseup", "auxclick", "pointerdown", "pointerup"]) {
+        window.addEventListener(evtName, (e) => {
+          appendLog(clickLog, `window.${evtName} button=${e.button} buttons=${e.buttons}`);
+        });
+      }
+      // DOM0 pattern on document:
+      document.oncontextmenu = function () {
+        appendLog(clickLog, "DOM0 document.oncontextmenu fired!");
+      };
+      window.addEventListener("mousemove", (e) => {
+        buttonsReadout.textContent = String(e.buttons);
+      });
+      document.getElementById("leftClickBtn").addEventListener("click", () => {
+        leftClicks += 1;
+        leftClickCountEl.textContent = String(leftClicks);
+      });
+      document.getElementById("scrollBox").addEventListener("scroll", () => {
+        // Confirm scroll continues working cleanly.
+      });
+
+      // 3. Keyboard & Clipboard (addEventListener + DOM0 + removeEventListener verification).
+      for (const evtName of ["keydown", "keyup", "keypress"]) {
+        window.addEventListener(evtName, (e) => {
+          appendLog(keyLog, `window.${evtName}: key="${e.key}" code="${e.code}" ctrl=${e.ctrlKey}`);
+        });
+      }
+      for (const evtName of ["copy", "paste", "cut"]) {
+        document.addEventListener(evtName, () => {
+          appendLog(keyLog, `document.${evtName} reached script!`);
+        });
+      }
+      // DOM0 window.onkeydown
+      window.onkeydown = function (e) {
+        appendLog(keyLog, `DOM0 window.onkeydown: ${e.key}`);
+      };
+
+      // Removable listener check
+      const removableHandler = function (e) {
+        appendLog(keyLog, `[RemovableListener] keydown: ${e.key}`);
+      };
+      window.addEventListener("keydown", removableHandler);
+      let removableAttached = true;
+      document.getElementById("removeKeyTestBtn").addEventListener("click", () => {
+        if (removableAttached) {
+          window.removeEventListener("keydown", removableHandler);
+          removableAttached = false;
+          document.getElementById("removeTestStatus").textContent = "Removable listener: removed";
+        } else {
+          window.addEventListener("keydown", removableHandler);
+          removableAttached = true;
+          document.getElementById("removeTestStatus").textContent = "Removable listener: attached";
+        }
+      });
+
+      // 4. Focus / Tab-switch listeners + 500ms polling.
+      for (const evtName of ["blur", "focus", "focusout"]) {
+        window.addEventListener(evtName, () => {
+          appendLog(focusLog, `window.${evtName} fired`);
+        });
+      }
+      document.addEventListener("visibilitychange", () => {
+        appendLog(focusLog, `document.visibilitychange -> hidden=${document.hidden}, state=${document.visibilityState}`);
+      });
+
+      const pollHidden = document.getElementById("pollHidden");
+      const pollState = document.getElementById("pollState");
+      const pollFocus = document.getElementById("pollFocus");
+      setInterval(() => {
+        pollHidden.textContent = String(document.hidden);
+        pollState.textContent = String(document.visibilityState);
+        pollFocus.textContent = String(document.hasFocus());
+      }, 500);
+
+      // 5. Element-level child tracker.
+      const elBox = document.getElementById("elementTrackerBox");
+      for (const evtName of ["keydown", "mouseleave", "contextmenu", "copy"]) {
+        elBox.addEventListener(evtName, (e) => {
+          appendLog(elementLog, `ELEMENT #elementTrackerBox.${evtName} fired (key=${e.key || "-"})`);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "configurations": [
+    {
+      "name": "Run & Debug NashGuard (Chromium + Test Sandbox)",
+      "type": "chrome",
+      "request": "launch",
+      "runtimeExecutable": "${env:LOCALAPPDATA}\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
+      "url": "http://127.0.0.1:8080/test/test.html",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start NashGuard Test Server",
+      "userDataDir": true,
+      "runtimeArgs": [
+        "--load-extension=${workspaceFolder}",
+        "--disable-extensions-except=${workspaceFolder}",
+        "--no-first-run",
+        "--no-default-browser-check"
+      ]
+    },
+    {
+      "name": "Run & Debug NashGuard (Microsoft Edge + Test Sandbox)",
+      "type": "chrome",
+      "request": "launch",
+      "runtimeExecutable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "url": "http://127.0.0.1:8080/test/test.html",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Start NashGuard Test Server",
+      "userDataDir": true,
+      "runtimeArgs": [
+        "--load-extension=${workspaceFolder}",
+        "--disable-extensions-except=${workspaceFolder}",
+        "--no-first-run",
+        "--no-default-browser-check"
+      ]
+    },
+    {
+      "name": "Attach to Browser (Port 9222)",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}

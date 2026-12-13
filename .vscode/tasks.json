@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start NashGuard Test Server",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "function Test-Port { param($h,$p) $t = New-Object System.Net.Sockets.TcpClient; try { $t.Connect($h, $p); $t.Close(); return $true } catch { return $false } }; if (Test-Port '127.0.0.1' 8080) { Write-Host 'NashGuard test server already listening on 127.0.0.1:8080.'; exit 0 }; Start-Process -FilePath 'python' -ArgumentList '-m','http.server','8080','--bind','127.0.0.1' -WorkingDirectory '${workspaceFolder}' -WindowStyle Hidden; for ($i = 0; $i -lt 25; $i++) { Start-Sleep -Milliseconds 200; if (Test-Port '127.0.0.1' 8080) { Write-Host 'NashGuard test server started at http://127.0.0.1:8080/test/test.html'; exit 0 } }; Write-Error 'Timed out waiting for local HTTP server on 127.0.0.1:8080.'; exit 1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
