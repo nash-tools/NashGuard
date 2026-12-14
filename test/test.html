@@ -325,7 +325,7 @@
           appendLog(keyLog, `window.${evtName}: key="${e.key}" code="${e.code}" ctrl=${e.ctrlKey}`);
         });
       }
-      for (const evtName of ["copy", "paste", "cut"]) {
+      for (const evtName of ["copy", "paste", "cut", "beforecopy", "beforepaste", "beforecut"]) {
         document.addEventListener(evtName, () => {
           appendLog(keyLog, `document.${evtName} reached script!`);
         });

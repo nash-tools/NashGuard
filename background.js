@@ -3,7 +3,7 @@
 const DEFAULT_SETTINGS = {
   paused: false,
   strictMode: false,
-  focusShield: false
+  focusShield: true
 };
 
 const BADGE_COLORS = {

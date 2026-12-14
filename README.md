@@ -84,8 +84,8 @@
 - [ ] Toggle **Strict Mode (All Elements)** **ON** (no page reload): repeat the same actions on `#elementTrackerBox` and `#inlineChildBox` -> both element and inline child handlers are now blocked.
 
 ### 5. Focus / Tab-Switch Shield
-- [ ] With **Focus / Tab-Switch Shield** **OFF**: switch tabs or click outside Chrome -> `blur`, `visibilitychange`, `document.hidden === true`, and `document.hasFocus() === false` behave natively.
-- [ ] Toggle **Focus / Tab-Switch Shield** **ON** (no reload): click outside Chrome or switch tabs -> `hidden` stays `false`, `visibilityState` stays `"visible"`, `hasFocus()` stays `true`, and `blur`/`focus`/`focusout`/`visibilitychange` are blocked and logged under `Focus` without changing `K`/`M`/`KM` badge logic.
+- [ ] **Focus / Tab-Switch Shield** is **ON by default** (so Snipping Tool `Win+Shift+S` / `PrintScreen` overlays and tab switches do not expose focus loss): click outside Chrome or switch tabs -> `hidden` stays `false`, `visibilityState` stays `"visible"`, `hasFocus()` stays `true`, and `blur`/`focus`/`focusout`/`visibilitychange` are blocked and logged under `Focus` without changing `K`/`M`/`KM` badge logic.
+- [ ] Toggle **Focus / Tab-Switch Shield** **OFF** (no reload): switch tabs or click outside Chrome -> `blur`, `visibilitychange`, `document.hidden === true`, and `document.hasFocus() === false` behave natively.
 
 ### 6. Iframe Aggregation, Clear Log & Service Worker Resilience
 - [ ] Click inside the **Embedded `srcdoc` Iframe** and press `Alt` / right-click -> confirm the popup live log shows `Iframe`-tagged entries aggregated under the same tab.

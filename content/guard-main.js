@@ -42,7 +42,7 @@
   const settings = {
     paused: false,
     strictMode: false,
-    focusShield: false
+    focusShield: true
   };
 
   // Event taxonomy definitions.
@@ -94,7 +94,10 @@
   const CLIPBOARD_EVENTS = new Set([
     "copy",
     "paste",
-    "cut"
+    "cut",
+    "beforecopy",
+    "beforepaste",
+    "beforecut"
   ]);
 
   const FOCUS_EVENTS = new Set([
@@ -131,6 +134,9 @@
     "copy",
     "paste",
     "cut",
+    "beforecopy",
+    "beforepaste",
+    "beforecut",
     "blur",
     "focus",
     "focusout",
@@ -272,6 +278,28 @@
       if (code === "KeyC" || keyLower === "c") return "Ctrl+C";
       if (code === "KeyV" || keyLower === "v") return "Ctrl+V";
       if (code === "KeyX" || keyLower === "x") return "Ctrl+X";
+      if (code === "Insert" || keyLower === "insert") return "Ctrl+Insert";
+    }
+
+    if (event.shiftKey) {
+      if (code === "Insert" || keyLower === "insert") return "Shift+Insert";
+      if (code === "Delete" || keyLower === "delete") return "Shift+Delete";
+    }
+
+    if (event.metaKey) {
+      if (code === "KeyC" || keyLower === "c") return "Meta+C";
+      if (code === "KeyV" || keyLower === "v") return "Meta+V";
+      if (code === "KeyX" || keyLower === "x") return "Meta+X";
+      if (event.shiftKey && (code === "KeyS" || keyLower === "s")) return "Win+Shift+S";
+      if (event.altKey && (code === "KeyR" || keyLower === "r")) return "Win+Alt+R";
+      if (code === "KeyS" || keyLower === "s") return "Win+S";
+      if (code === "KeyG" || keyLower === "g") return "Win+G";
+      if (
+        event.shiftKey &&
+        (code === "Digit3" || code === "Digit4" || code === "Digit5")
+      ) {
+        return "ScreenCapture";
+      }
     }
 
     if (keyLower === "alt" || keyLower === "altgraph" || code === "AltLeft" || code === "AltRight") {
