@@ -68,7 +68,7 @@
 - [ ] **`OFF` (Gray):** Open the NashGuard popup on `test/test.html` and toggle **Pause on this site** ON. Confirm the badge immediately switches to `OFF` (gray) and status pill shows `Paused`.
 
 ### 2. Mouse Protection & Native Behavior
-- [ ] Move the cursor outside the Chrome window and back in: `window.mouseleave` / `document.mouseleave` / `mouseout` (boundary) do **not** appear in section 1's log, while `Events Blocked (Mouse)` increments in the popup.
+- [ ] Move the cursor into the window for the **first** time: confirm the initial `mouseenter` / `mouseover` entry is allowed. Then move the cursor outside the Chrome window and back inside multiple times: confirm `window.mouseleave` / `document.mouseleave` / boundary `mouseout` exits **and all subsequent re-entries** do **not** appear in section 1's log, while `Events Blocked (Mouse)` increments in the popup.
 - [ ] Hover over **"Hover me (internal menu must stay open)"**: confirm the dropdown opens and internal `mouseover` logs cleanly.
 - [ ] Right-click anywhere on `test/test.html` (except the inline child box in Strict Mode): confirm Chrome's native context menu **opens**, while `DOM0 document.oncontextmenu` and `body oncontextmenu` do **not** fire.
 - [ ] Hold the **Right** mouse button and move the cursor: confirm `Live event.buttons` reads `0` when active, and reads `2` when **Pause on this site** is ON.

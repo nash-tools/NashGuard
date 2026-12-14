@@ -46,17 +46,17 @@
   };
 
   // Event taxonomy definitions.
-  const VIEWPORT_ALWAYS_EVENTS = new Set([
+  const VIEWPORT_EXIT_EVENTS = new Set([
     "mouseleave",
-    "mouseenter",
     "pointerleave",
-    "pointerenter"
+    "mouseout",
+    "pointerout"
   ]);
 
-  const VIEWPORT_BOUNDARY_EVENTS = new Set([
-    "mouseout",
+  const VIEWPORT_ENTRY_EVENTS = new Set([
+    "mouseenter",
+    "pointerenter",
     "mouseover",
-    "pointerout",
     "pointerover"
   ]);
 
@@ -303,15 +303,44 @@
     return null;
   }
 
+  // Track initial window entry so the first entry is allowed (giving the impression
+  // the user entered the workspace once), while all exits and subsequent re-entries
+  // are blocked.
+  let firstEntryState = "pending"; // "pending" | "entering" | "completed"
+  let firstEntryTimer = null;
+
+  function completeFirstEntry() {
+    firstEntryState = "completed";
+    if (firstEntryTimer !== null) {
+      clearTimeout(firstEntryTimer);
+      firstEntryTimer = null;
+    }
+  }
+
   function evaluateBlockedEvent(eventType, event) {
     if (settings.paused) return null;
 
-    if (VIEWPORT_ALWAYS_EVENTS.has(eventType)) {
-      return eventType;
+    if (VIEWPORT_EXIT_EVENTS.has(eventType)) {
+      if (isCrossingViewportBoundary(event)) {
+        completeFirstEntry();
+        return eventType;
+      }
+      return null;
     }
 
-    if (VIEWPORT_BOUNDARY_EVENTS.has(eventType)) {
-      return isCrossingViewportBoundary(event) ? eventType : null;
+    if (VIEWPORT_ENTRY_EVENTS.has(eventType)) {
+      if (!isCrossingViewportBoundary(event)) {
+        return null;
+      }
+      if (firstEntryState === "pending") {
+        firstEntryState = "entering";
+        firstEntryTimer = setTimeout(completeFirstEntry, 50);
+        return null;
+      }
+      if (firstEntryState === "entering") {
+        return null;
+      }
+      return eventType;
     }
 
     if (NON_LEFT_BUTTON_EVENTS.has(eventType)) {
